@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="TODO.LoggingService/TODO.LoggingService.csproj" />
+  <Project Path="TODO.TasksService/TODO.TasksService.csproj" />
   <Project Path="TODO/TODO.csproj" />
   <Project Path="TODOTests/TODOTests.csproj" />
 </Solution>
