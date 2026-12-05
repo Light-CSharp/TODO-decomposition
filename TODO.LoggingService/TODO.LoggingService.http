@@ -1,0 +1,10 @@
+@TODO.LoggingService_HostAddress = http://localhost:5150
+
+GET {{TODO.LoggingService_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+POST {{TODO.LoggingService_HostAddress}}/api/logs
+Content-Type: application/json
+
+{ "message": "Проверка", "level": 1 }

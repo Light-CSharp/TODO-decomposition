@@ -11,7 +11,14 @@ namespace TODO
         static void Main()
         {
             string logPath = Path.Combine(AppContext.BaseDirectory, "Logs", "program.log");
-            FileLogger logger = new(logPath);
+            FileLogger fileLogger = new(logPath);
+
+            using HttpClient httpClient = new()
+            {
+                BaseAddress = new Uri("http://localhost:5150/"),
+                Timeout = TimeSpan.FromSeconds(2)
+            };
+            HttpLogger logger = new(httpClient, fileLogger);
 
             logger.Log("Начало работы программы", LogLevel.Information);
 
