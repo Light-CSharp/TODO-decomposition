@@ -1,0 +1,24 @@
+@host = http://localhost:5160
+
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Купить молоко", "description": "2 литра", "priority": 3, "status": 1 }
+
+###
+GET {{host}}/api/tasks?priority=3
+
+###
+GET {{host}}/api/tasks?sortBy=1&direction=2
+
+###
+GET {{host}}/api/tasks/282084e8-bb36-489c-8be7-ee6d4e8924ac
+
+###
+PUT {{host}}/api/tasks/282084e8-bb36-489c-8be7-ee6d4e8924ac
+Content-Type: application/json
+
+{ "title": "Купить хлеб", "description": "", "priority": 2, "status": 2 }
+
+###
+DELETE {{host}}/api/tasks/282084e8-bb36-489c-8be7-ee6d4e8924ac
