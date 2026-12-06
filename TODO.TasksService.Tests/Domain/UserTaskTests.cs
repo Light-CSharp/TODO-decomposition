@@ -1,8 +1,8 @@
-﻿using TODO.Domain;
+using TODO.TasksService.Domain;
 
-namespace TODOTests.Domain
+namespace TODO.TasksService.Tests.Domain
 {
-    public class UserTaskTest
+    public class UserTaskTests
     {
         [Fact]
         public void Create_HasDefaultValues()
@@ -33,6 +33,16 @@ namespace TODOTests.Domain
                            => Assert.Throws<ArgumentException>(() => new UserTask(value!));
 
         [Fact]
+        public void Create_GeneratesUniqueIds()
+        {
+            UserTask first = new("1");
+            UserTask second = new("1");
+
+            Assert.NotEqual(Guid.Empty, first.Id);
+            Assert.NotEqual(first.Id, second.Id);
+        }
+
+        [Fact]
         public void Change_Correctly()
         {
             UserTask task = new("1");
@@ -43,6 +53,17 @@ namespace TODOTests.Domain
             Assert.Equal("Test", task.Description);
             Assert.Equal(Priority.High, task.Priority);
             Assert.Equal(Status.InProgress, task.Status);
+        }
+
+        [Fact]
+        public void Change_KeepsId()
+        {
+            UserTask task = new("1");
+            Guid id = task.Id;
+
+            task.Change("2");
+
+            Assert.Equal(id, task.Id);
         }
     }
 }

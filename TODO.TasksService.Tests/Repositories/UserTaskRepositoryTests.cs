@@ -1,9 +1,9 @@
-﻿using TODO.Domain;
-using TODO.Repositories;
+using TODO.TasksService.Domain;
+using TODO.TasksService.Repositories;
 
-namespace TODOTests.Repositories
+namespace TODO.TasksService.Tests.Repositories
 {
-    public class UserTaskRepositoryTest
+    public class UserTaskRepositoryTests
     {
         [Fact]
         public void Add_IncreaseTasksCount()
@@ -17,7 +17,7 @@ namespace TODOTests.Repositories
         }
 
         [Fact]
-        public void Remove_DecreaseTasksCount()
+        public void Remove_ExistingId_RemovesTaskAndReturnsTrue()
         {
             UserTaskRepository taskRepository = new();
             UserTask task1 = new("1");
@@ -28,52 +28,57 @@ namespace TODOTests.Repositories
             taskRepository.Add(task2);
             taskRepository.Add(task3);
 
-            int initialCount = taskRepository.GetAll().Count;
+            bool removed = taskRepository.Remove(task2.Id);
 
-            taskRepository.Remove(initialCount - 2);
-
-            Assert.Equal(initialCount - 1, taskRepository.GetAll().Count);
+            Assert.True(removed);
+            Assert.Equal(2, taskRepository.GetAll().Count);
             Assert.DoesNotContain(task2, taskRepository.GetAll());
         }
 
-        [Theory]
-        [InlineData(2)]
-        [InlineData(1)]
-        [InlineData(-1)]
-        public void Remove_IncorrectIndex_Throws(int index)
+        [Fact]
+        public void Remove_UnknownId_ReturnsFalse()
         {
             UserTaskRepository taskRepository = new();
             taskRepository.Add(new UserTask("1"));
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => taskRepository.Remove(index));
+            bool removed = taskRepository.Remove(Guid.NewGuid());
+
+            Assert.False(removed);
+            Assert.Single(taskRepository.GetAll());
         }
 
         [Fact]
-        public void FindByIndex_ReturnsCorrectly()
+        public void FindById_ReturnsCorrectly()
         {
             UserTaskRepository taskRepository = new();
             UserTask task1 = new("1");
             UserTask task2 = new("2");
-            UserTask task3 = new("3");
 
             taskRepository.Add(task1);
             taskRepository.Add(task2);
-            taskRepository.Add(task3);
 
-            int index = taskRepository.GetAll().Count - 2;
-            Assert.Same(task2, taskRepository.FindByIndex(index));
+            Assert.Same(task2, taskRepository.FindById(task2.Id));
         }
 
-        [Theory]
-        [InlineData(2)]
-        [InlineData(1)]
-        [InlineData(-1)]
-        public void FindByIndex_IncorrectIndex_ReturnsNull(int index)
+        [Fact]
+        public void FindById_UnknownId_ReturnsNull()
         {
             UserTaskRepository taskRepository = new();
             taskRepository.Add(new UserTask("1"));
 
-            Assert.Null(taskRepository.FindByIndex(index));
+            Assert.Null(taskRepository.FindById(Guid.NewGuid()));
+        }
+
+        [Fact]
+        public void GetAll_ReturnsSnapshot()
+        {
+            UserTaskRepository taskRepository = new();
+            taskRepository.Add(new UserTask("1"));
+
+            IReadOnlyList<UserTask> snapshot = taskRepository.GetAll();
+            taskRepository.Add(new UserTask("2"));
+
+            Assert.Single(snapshot);
         }
     }
 }

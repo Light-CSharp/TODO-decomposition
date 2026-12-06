@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="TODO.LoggingService/TODO.LoggingService.csproj" />
+  <Project Path="TODO.TasksService.Tests/TODO.TasksService.Tests.csproj" Id="e2ce8bdb-bb57-4121-8871-20e5d415c49f" />
   <Project Path="TODO.TasksService/TODO.TasksService.csproj" />
   <Project Path="TODO/TODO.csproj" />
   <Project Path="TODOTests/TODOTests.csproj" />

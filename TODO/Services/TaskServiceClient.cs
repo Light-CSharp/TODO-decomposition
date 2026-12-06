@@ -7,6 +7,15 @@ using TODO.Dtos;
 namespace TODO.Services
 {
     /// <summary>
+    /// Описывает возможные направления сортировки.
+    /// </summary>
+    public enum SortDirection : byte
+    {
+        Ascending = 1,
+        Descending = 2,
+    }
+
+    /// <summary>
     /// Описывает поля, по которым сервис умеет сортировать задачи.
     /// </summary>
     public enum SortField : byte
