@@ -3,12 +3,12 @@ using TODO.UI;
 
 namespace TODO.Menus
 {
-    public class SortMenu(UserTaskManager manager)
+    public class SortMenu(TaskServiceClient manager)
     {
         private const byte StartSelection = 1;
         private const byte EndSelection = 4;
 
-        private readonly UserTaskManager manager = manager;
+        private readonly TaskServiceClient manager = manager;
 
         private enum MenuChoice : byte
         {
@@ -37,15 +37,15 @@ namespace TODO.Menus
                 switch (choice)
                 {
                     case MenuChoice.Title:
-                        UserTaskConsoleView.ShowTasks(manager.GetSortedTasks(x => x.Title, direction));
+                        manager.Get(sortBy: SortField.Title, direction: direction);
                         break;
 
                     case MenuChoice.Priority:
-                        UserTaskConsoleView.ShowTasks(manager.GetSortedTasks(x => x.Priority, direction));
+                        manager.Get(sortBy: SortField.Priority, direction: direction);
                         break;
 
                     case MenuChoice.Status:
-                        UserTaskConsoleView.ShowTasks(manager.GetSortedTasks(x => x.Status, direction));
+                        manager.Get(sortBy: SortField.Status, direction: direction);
                         break;
 
                     case MenuChoice.Back:

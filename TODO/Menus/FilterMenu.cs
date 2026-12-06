@@ -1,15 +1,16 @@
 ﻿using TODO.Domain;
+using TODO.Dtos;
 using TODO.Services;
 using TODO.UI;
 
 namespace TODO.Menus
 {
-    public class FilterMenu(UserTaskManager manager)
+    public class FilterMenu(TaskServiceClient manager)
     {
         private const byte StartSelection = 1;
         private const byte EndSelection = 7;
 
-        private readonly UserTaskManager manager = manager;
+        private readonly TaskServiceClient manager = manager;
 
         private enum MenuChoice : byte
         {
@@ -40,21 +41,21 @@ namespace TODO.Menus
                     return;
                 }
 
-                Func<UserTask, bool> predicate = choice switch
+                IReadOnlyList<TaskDto> tasks = choice switch
                 {
-                    MenuChoice.LowPriority => x => x.Priority is Priority.Low,
-                    MenuChoice.NormalPriority => x => x.Priority is Priority.Normal,
-                    MenuChoice.HighPriority => x => x.Priority is Priority.High,
+                    MenuChoice.LowPriority => manager.Get(priority: Priority.Low),
+                    MenuChoice.NormalPriority => manager.Get(priority: Priority.Normal),
+                    MenuChoice.HighPriority => manager.Get(priority: Priority.High),
 
-                    MenuChoice.CreatedStatus => x => x.Status is Status.Created,
-                    MenuChoice.InProgressStatus => x => x.Status is Status.InProgress,
-                    MenuChoice.CompletedStatus => x => x.Status is Status.Completed,
+                    MenuChoice.CreatedStatus => manager.Get(status: Status.Created),
+                    MenuChoice.InProgressStatus => manager.Get(status: Status.InProgress),
+                    MenuChoice.CompletedStatus => manager.Get(status: Status.Completed),
 
                     _ => throw new ArgumentOutOfRangeException(nameof(choice))
                 };
 
                 Console.Clear();
-                UserTaskConsoleView.ShowTasks(manager.GetFilteredTasks(predicate));
+                UserTaskConsoleView.ShowTasks(tasks);
             }
         }
 

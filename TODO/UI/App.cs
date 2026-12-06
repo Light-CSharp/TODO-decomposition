@@ -7,7 +7,7 @@ namespace TODO.UI
     /// Вызывает UI.
     /// </summary>
     /// <param name="manager">Менеджер пользовательских задач.</param>
-    public class App(UserTaskManager manager)
+    public class App(TaskServiceClient manager)
     {
         private readonly MainMenu main = new(manager);
 

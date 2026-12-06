@@ -1,4 +1,5 @@
 ﻿using TODO.Domain;
+using TODO.Dtos;
 
 namespace TODO.UI
 {
@@ -11,7 +12,7 @@ namespace TODO.UI
         /// Выводит нумерованный список пользовательских задач.
         /// </summary>
         /// <param name="tasks">Инкапсулированный список пользовательских задач.</param>
-        public static void ShowTasks(IEnumerable<UserTask> tasks)
+        public static void ShowTasks(IEnumerable<TaskDto> tasks)
         {
             if (!tasks.Any())
             {
@@ -24,7 +25,7 @@ namespace TODO.UI
             Console.WriteLine("Список задач: ");
 
             int number = default;
-            foreach (UserTask task in tasks)
+            foreach (TaskDto task in tasks)
             {
                 Console.Write($"{++number}. ");
                 ShowTask(task);
@@ -37,7 +38,7 @@ namespace TODO.UI
         /// Выводит сведения о пользовательской задаче.
         /// </summary>
         /// <param name="task">Пользовательская задача.</param>
-        public static void ShowTask(UserTask task)
+        public static void ShowTask(TaskDto task)
         {
             Console.WriteLine($"Наименование: {task.Title}");
             Console.WriteLine($"Описание: {(string.IsNullOrEmpty(task.Description) ? "отсутствует" : task.Description)}");
@@ -50,7 +51,7 @@ namespace TODO.UI
         /// </summary>
         /// <param name="tasks">Инкапсулированный список пользовательских задач.</param>
         /// <returns>Наличие задач в списке.</returns>
-        public static bool EnsureTasksExist(IReadOnlyList<UserTask> tasks)
+        public static bool EnsureTasksExist(IReadOnlyList<TaskDto> tasks)
         {
             if (tasks is [])
             {

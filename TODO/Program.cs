@@ -1,6 +1,5 @@
 ﻿using TODO.Interfaces;
 using TODO.Logging;
-using TODO.Repositories;
 using TODO.Services;
 using TODO.UI;
 
@@ -13,19 +12,25 @@ namespace TODO
             string logPath = Path.Combine(AppContext.BaseDirectory, "Logs", "program.log");
             FileLogger fileLogger = new(logPath);
 
-            using HttpClient httpClient = new()
+            using HttpClient logHttpClient = new()
             {
                 BaseAddress = new Uri("http://localhost:5150/"),
                 Timeout = TimeSpan.FromSeconds(2)
             };
-            HttpLogger logger = new(httpClient, fileLogger);
+            HttpLogger logger = new(logHttpClient, fileLogger);
+
+            using HttpClient tasksHttpClient = new()
+            {
+                BaseAddress = new Uri("http://localhost:5160/"),
+                Timeout = TimeSpan.FromSeconds(5)
+            };
+            TaskServiceClient client = new(tasksHttpClient);
 
             logger.Log("Начало работы программы", LogLevel.Information);
 
             try
             {
-                UserTaskManager manager = new(new UserTaskRepository(), logger);
-                App app = new(manager);
+                App app = new(client);
 
                 app.Run();
             }

@@ -1,15 +1,16 @@
 ﻿using TODO.Domain;
+using TODO.Dtos;
 using TODO.Services;
 using TODO.UI;
 
 namespace TODO.Menus
 {
-    public class MainMenu(UserTaskManager manager)
+    public class MainMenu(TaskServiceClient manager)
     {
         private const byte StartSelection = 1;
         private const byte EndSelection = 6;
 
-        private readonly UserTaskManager manager = manager;
+        private readonly TaskServiceClient manager = manager;
         private readonly ProcessMenu processTasks = new(manager);
 
         private enum MenuChoice : byte
@@ -32,35 +33,56 @@ namespace TODO.Menus
                 MenuChoice choice = InputValidator.GetMenuChoice<MenuChoice>(StartSelection, EndSelection);
 
                 Console.WriteLine();
-                switch (choice)
+
+                try
                 {
-                    case MenuChoice.AddTask:
-                        AddTask();
-                        break;
-
-                    case MenuChoice.ChangeTask:
-                        ChangeTask();
-                        break;
-
-                    case MenuChoice.DeleteTask:
-                        DeleteTask();
-                        break;
-
-                    case MenuChoice.ShowTasks:
-                        UserTaskConsoleView.ShowTasks(manager.GetAll());
-                        break;
-
-                    case MenuChoice.ProcessTasks:
-                        processTasks.Run();
-                        break;
-
-                    case MenuChoice.Exit:
+                    if (!Execute(choice))
+                    {
                         return;
+                    }
+                }
+                catch (TaskServiceException ex)
+                {
+                    Console.Clear();
 
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(choice));
+                    Console.WriteLine(ex.Message);
+                    Console.WriteLine();
                 }
             }
+        }
+
+        private bool Execute(MenuChoice choice)
+        {
+            switch (choice)
+            {
+                case MenuChoice.AddTask:
+                    AddTask();
+                    break;
+
+                case MenuChoice.ChangeTask:
+                    ChangeTask();
+                    break;
+
+                case MenuChoice.DeleteTask:
+                    DeleteTask();
+                    break;
+
+                case MenuChoice.ShowTasks:
+                    UserTaskConsoleView.ShowTasks(manager.GetAll());
+                    break;
+
+                case MenuChoice.ProcessTasks:
+                    processTasks.Run();
+                    break;
+
+                case MenuChoice.Exit:
+                    return false;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(choice));
+            }
+
+            return true;
         }
 
         private static void Menu()
@@ -92,15 +114,15 @@ namespace TODO.Menus
             Console.Write("Введите статус задачи (1 - создана (по умолчанию), 2 - в процессе, 3 - сделана): ");
             Status status = InputValidator.GetEnumOrDefault(Status.Created);
 
-            manager.Add(title, description, priority, status);
+            TaskDto task = manager.Add(title, description, priority, status);
 
-            IReadOnlyList<UserTask> tasks = manager.GetAll();
-            int taskNumber = tasks.Count;
+            // Сервис добавляет новую задачу в конец списка.
+            int taskNumber = manager.GetAll().Count;
 
-            TaskAdded(tasks[taskNumber - 1], taskNumber);
+            TaskAdded(task, taskNumber);
         }
 
-        private static void TaskAdded(UserTask task, int taskNumber)
+        private static void TaskAdded(TaskDto task, int taskNumber)
         {
             Console.Clear();
 
@@ -115,7 +137,12 @@ namespace TODO.Menus
 
         private void ChangeTask()
         {
-            UserTask task = SelectTask();
+            TaskDto? task = SelectTask();
+            if (task is null)
+            {
+                return;
+            }
+
             Console.Clear();
 
             Console.WriteLine("Выбранная задача: ");
@@ -137,11 +164,11 @@ namespace TODO.Menus
             Console.Write("Введите новый статус задачи (1 - создана, 2 - в процессе, 3 - сделана): ");
             Status status = InputValidator.GetEnumOrDefault(task.Status);
 
-            manager.Change(task, title, description, priority, status);
-            TaskChanged(task);
+            TaskDto changedTask = manager.Change(task.Id, title, description, priority, status);
+            TaskChanged(changedTask);
         }
 
-        private static void TaskChanged(UserTask task)
+        private static void TaskChanged(TaskDto task)
         {
             Console.Clear();
 
@@ -156,23 +183,28 @@ namespace TODO.Menus
 
         private void DeleteTask()
         {
-            IReadOnlyList<UserTask> tasks = manager.GetAll();
+            IReadOnlyList<TaskDto> tasks = manager.GetAll();
+            if (!UserTaskConsoleView.EnsureTasksExist(tasks))
+            {
+                return;
+            }
+
             UserTaskConsoleView.ShowTasks(tasks);
 
             Console.Write("Выберите номер задачи для удаления: ");
-            int index = InputValidator.GetIndex(tasks);
+            TaskDto task = tasks[InputValidator.GetIndex(tasks)];
 
             Console.WriteLine();
 
             Console.WriteLine("Выбранная задача: ");
-            UserTaskConsoleView.ShowTask(manager.FindByIndex(index)!);
+            UserTaskConsoleView.ShowTask(task);
 
             Console.WriteLine();
 
             Console.Write("Вы уверены, что хотите удалить её? (Д/Y):");
             if (InputValidator.IsAgreement())
             {
-                manager.Remove(index);
+                manager.Remove(task.Id);
                 TaskDeleted();
             }
             else
@@ -197,13 +229,18 @@ namespace TODO.Menus
             Console.WriteLine();
         }
 
-        private UserTask SelectTask()
+        private TaskDto? SelectTask()
         {
-            IReadOnlyList<UserTask> tasks = manager.GetAll();
+            IReadOnlyList<TaskDto> tasks = manager.GetAll();
+            if (!UserTaskConsoleView.EnsureTasksExist(tasks))
+            {
+                return null;
+            }
+
             UserTaskConsoleView.ShowTasks(tasks);
 
             Console.Write("Выберите номер задачи: ");
-            return manager.FindByIndex(InputValidator.GetIndex(tasks))!;
+            return tasks[InputValidator.GetIndex(tasks)];
         }
     }
 }

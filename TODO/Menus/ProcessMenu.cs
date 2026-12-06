@@ -3,12 +3,12 @@ using TODO.UI;
 
 namespace TODO.Menus
 {
-    public class ProcessMenu(UserTaskManager manager)
+    public class ProcessMenu(TaskServiceClient manager)
     {
         private const byte MinChoice = 1;
         private const byte MaxChoice = 3;
 
-        private readonly UserTaskManager manager = manager;
+        private readonly TaskServiceClient manager = manager;
 
         private readonly SortMenu sortTasks = new(manager);
         private readonly FilterMenu filterTasks = new(manager);
