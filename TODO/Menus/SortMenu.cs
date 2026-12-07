@@ -37,15 +37,15 @@ namespace TODO.Menus
                 switch (choice)
                 {
                     case MenuChoice.Title:
-                        manager.Get(sortBy: SortField.Title, direction: direction);
+                        UserTaskConsoleView.ShowTasks(manager.Get(sortBy: SortField.Title, direction: direction));
                         break;
 
                     case MenuChoice.Priority:
-                        manager.Get(sortBy: SortField.Priority, direction: direction);
+                        UserTaskConsoleView.ShowTasks(manager.Get(sortBy: SortField.Priority, direction: direction));
                         break;
 
                     case MenuChoice.Status:
-                        manager.Get(sortBy: SortField.Status, direction: direction);
+                        UserTaskConsoleView.ShowTasks(manager.Get(sortBy: SortField.Status, direction: direction));
                         break;
 
                     case MenuChoice.Back:
